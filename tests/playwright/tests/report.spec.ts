@@ -15,7 +15,7 @@ test.describe("State user report", () => {
     await statePage.openReport(comboReport.year);
     // Assert
     await expect(statePage.reportTitle).toHaveText(
-      new RegExp(`CARTS FY${comboReport.year} Report`)
+      new RegExp(`CARTS FY${comboReport.year} Report`),
     );
   });
 
@@ -39,7 +39,7 @@ test.describe("State user report", () => {
       })
       .last();
     await expect(
-      enrollmentFee.getByRole("radio", { name: "No" })
+      enrollmentFee.getByRole("radio", { name: "No" }),
     ).toBeChecked();
 
     const premiums = part
@@ -51,11 +51,11 @@ test.describe("State user report", () => {
       })
       .last();
     await expect(
-      premiums.getByRole("radio", { name: "Yes" }).first()
+      premiums.getByRole("radio", { name: "Yes" }).first(),
     ).toBeChecked();
 
     await expect(
-      part.getByRole("checkbox", { name: /Managed Care/ })
+      part.getByRole("checkbox", { name: /Managed Care/ }),
     ).toBeChecked();
   });
 
@@ -67,10 +67,11 @@ test.describe("State user report", () => {
     await statePage.openReport(comboReport.year);
     const newValue = `Playwright Test Program ${Date.now()}`;
     // Autosave is debounced, so wait for the PUT itself rather than the UI status
+    // to avoid race condition
     const saveResponse = statePage.page.waitForResponse(
       (response) =>
         response.request().method() === "PUT" &&
-        response.url().includes(`/save_report/${comboReport.year}/`)
+        response.url().includes(`/save_report/${comboReport.year}/`),
     );
     await statePage.fillField("CHIP program name(s):", newValue);
 
@@ -80,7 +81,7 @@ test.describe("State user report", () => {
     await statePage.page.reload();
     await statePage.waitForReportLoad();
     await expect(statePage.fieldByLabel("CHIP program name(s):")).toHaveValue(
-      newValue
+      newValue,
     );
   });
 
@@ -115,19 +116,19 @@ test.describe("State user report", () => {
 
     // Assert
     await expect(statePage.certifyThankYou).toHaveText(
-      "Thank you for submitting your CARTS report!"
+      "Thank you for submitting your CARTS report!",
     );
 
     await statePage.returnHome();
     const row = statePage.reportRow(state, year);
     await expect(row).toContainText("Certified and Submitted");
     await expect(
-      row.getByRole("link", { name: `View ${state} ${year} report` })
+      row.getByRole("link", { name: `View ${state} ${year} report` }),
     ).toBeVisible();
 
     const statuses = await getReportStatuses();
     const status = statuses.find(
-      (item) => item.stateId === state && item.year === year
+      (item) => item.stateId === state && item.year === year,
     );
     expect(status?.status).toBe("certified");
   });
