@@ -32,7 +32,7 @@ const resolveReportYear = async (state: string): Promise<number> => {
       (status) =>
         status.stateId === state &&
         status.status === "in_progress" &&
-        !status.archived,
+        !status.archived
     )
     .map((status) => status.year);
 
@@ -53,7 +53,7 @@ const resolveSubmittableReportYear = async (state: string): Promise<number> => {
     (status) =>
       status.stateId === state &&
       ["in_progress", "certified"].includes(status.status) &&
-      !status.archived,
+      !status.archived
   );
 
   if (candidates.length === 0) {
@@ -114,7 +114,7 @@ export const test = base.extend<CustomFixtures>({
       state,
       "certified",
       process.env.CYPRESS_STATE_USER_EMAIL!,
-      STATE_USER_AUTH,
+      STATE_USER_AUTH
     );
     await use({ year, state });
   },
