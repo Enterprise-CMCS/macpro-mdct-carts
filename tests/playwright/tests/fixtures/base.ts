@@ -32,7 +32,7 @@ const resolveReportYear = async (state: string): Promise<number> => {
       (status) =>
         status.stateId === state &&
         status.status === "in_progress" &&
-        !status.archived
+        !status.archived,
     )
     .map((status) => status.year);
 
@@ -53,7 +53,7 @@ const resolveSubmittableReportYear = async (state: string): Promise<number> => {
     (status) =>
       status.stateId === state &&
       ["in_progress", "certified"].includes(status.status) &&
-      !status.archived
+      !status.archived,
   );
 
   if (candidates.length === 0) {
@@ -105,8 +105,7 @@ export const test = base.extend<CustomFixtures>({
     await updateReportStatus(year, state, "in_progress", TEST_USERNAME);
   },
 
-  // Arrange: certify AL 2025 as the state user. Teardown returns it to in
-  // progress so the report is editable again, even if the test fails.
+  // Arrange: certify AL 2025 as the state user.
   certifiedReport: async ({}, use) => {
     const state = "AL";
     const year = 2025;
@@ -115,10 +114,9 @@ export const test = base.extend<CustomFixtures>({
       state,
       "certified",
       process.env.CYPRESS_STATE_USER_EMAIL!,
-      STATE_USER_AUTH
+      STATE_USER_AUTH,
     );
     await use({ year, state });
-    await updateReportStatus(year, state, "in_progress", TEST_USERNAME);
   },
 });
 
