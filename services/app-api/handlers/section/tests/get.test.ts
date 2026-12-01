@@ -15,7 +15,7 @@ jest.mock("../../../libs/dynamodb-lib", () => ({
 jest.mock("../../../libs/authorization", () => ({
   __esModule: true,
   isAuthorized: jest.fn().mockReturnValue(true),
-  getUserCredentialsFromJwt: jest.fn().mockReturnValue({
+  authenticateUser: jest.fn().mockReturnValue({
     role: AppRoles.STATE_USER,
     state: "AL",
   }),
@@ -59,7 +59,7 @@ describe("Test Get Sections Handlers", () => {
 
     const res = await getSections(event, null);
 
-    expect(res.statusCode).toBe(500);
+    expect(res.statusCode).toBe(400);
     expect(res.body).toBe(
       '{"error":"Be sure to include state, year in the path"}'
     );

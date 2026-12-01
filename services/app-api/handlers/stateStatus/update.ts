@@ -1,27 +1,27 @@
 import handler from "../../libs/handler-lib";
+import { BadRequestError } from "../../libs/httpErrors";
 import dynamoDb from "../../libs/dynamodb-lib";
-import { getUserCredentialsFromJwt } from "../../libs/authorization";
 import { AppRoles } from "../../types";
 import { convertToDynamoExpression } from "../dynamoUtils/convertToDynamoExpressionVars";
 
 /**
  * Updates the State Status associated with a given year and state
  */
-export const updateStateStatus = handler(async (event, _context) => {
+export const updateStateStatus = handler(async (event, _context, user) => {
   const { body } = event;
-  const { status, username } = JSON.parse(body || "{}");
+  const { status } = JSON.parse(body || "{}");
 
-  if (!event.pathParameters) throw new Error("No Path Parameters Object");
+  if (!event.pathParameters)
+    throw new BadRequestError("No Path Parameters Object");
   if (!event.pathParameters.state || !event.pathParameters.year) {
-    throw new Error("Be sure to include state, year in the path");
+    throw new BadRequestError("Be sure to include state, year in the path");
   }
-  if (!status || !username) {
-    throw new Error(
-      "Cannot update State Status without a new status and username"
+  if (!status) {
+    throw new BadRequestError(
+      "Cannot update State Status without a new status"
     );
   }
 
-  const user = getUserCredentialsFromJwt(event);
   const { year, state } = event.pathParameters;
 
   // state users can only update a state status associated with their assigned state
@@ -35,7 +35,7 @@ export const updateStateStatus = handler(async (event, _context) => {
       ...convertToDynamoExpression(
         {
           status: status,
-          username: username,
+          username: user.name,
           lastChanged: new Date().toString(),
         },
         "post"
