@@ -330,3 +330,18 @@ export async function saveReport(
     storageStatePath
   );
 }
+
+/**
+ * Generates report templates for the year. Only CMS admins can call this.
+ */
+export async function generateReportTemplates(
+  year: number,
+  storageStatePath?: string
+): Promise<void> {
+  await authenticatedRequest(
+    "POST",
+    "/formTemplates",
+    { year },
+    storageStatePath
+  );
+}
