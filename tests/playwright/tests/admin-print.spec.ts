@@ -1,26 +1,19 @@
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { ADMIN_USER_AUTH } from "../utils";
 import { expect, test, type Page } from "./fixtures/base";
-import { generateReportTemplates } from "../utils/requests";
 
 test.use({ storageState: ADMIN_USER_AUTH });
 
-const YEAR = 2025;
-const STATE = "AL";
-
 test.describe("Printing a report as an admin user", () => {
-  test.beforeAll(async () => {
-    // Arrange: make sure the AL 2025 report exists. Existing reports are skipped.
-    await generateReportTemplates(YEAR, ADMIN_USER_AUTH);
-  });
-
   test("An admin should be able to print a report from the dashboard", async ({
     page,
+    printableReport,
   }) => {
+    const { year, state } = printableReport;
     let printPage: Page;
     let pdfBytes: Uint8Array;
 
-    await test.step("open the AL 2025 print view from the dashboard", async () => {
+    await test.step(`open the ${state} ${year} print view from the dashboard`, async () => {
       await page.goto("/");
 
       // The dashboard print link opens the print view in a new tab. Listen for the
@@ -28,16 +21,16 @@ test.describe("Printing a report as an admin user", () => {
       const sectionData = page
         .context()
         .waitForEvent("response", (response) =>
-          response.url().includes(`/section/${YEAR}/${STATE}`)
+          response.url().includes(`/section/${year}/${state}`)
         );
       const printLink = page.getByRole("link", {
-        name: `Print ${STATE} ${YEAR} report`,
+        name: `Print ${state} ${year} report`,
       });
       [printPage] = await Promise.all([
         page.context().waitForEvent("page"),
         printLink.click(),
       ]);
-      await expect(printPage).toHaveURL(`/print?year=${YEAR}&state=${STATE}`);
+      await expect(printPage).toHaveURL(`/print?year=${year}&state=${state}`);
       await sectionData;
     });
 
@@ -83,6 +76,7 @@ test.describe("Printing a report as an admin user", () => {
       const text = pageTexts.join("\n");
       expect(text).toContain("Basic State Information");
       expect(text).toContain("Alabama");
+      expect(text).toContain(String(year));
     });
   });
 });

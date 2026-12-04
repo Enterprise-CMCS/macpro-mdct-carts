@@ -20,6 +20,7 @@ type CustomFixtures = {
   section1SeededReport: SeededReport;
   submittableReport: SeededReport;
   certifiedReport: SeededReport;
+  printableReport: SeededReport;
 };
 
 const TEST_USERNAME = "Playwright E2E";
@@ -32,7 +33,7 @@ const resolveReportYear = async (state: string): Promise<number> => {
       (status) =>
         status.stateId === state &&
         status.status === "in_progress" &&
-        !status.archived
+        !status.archived,
     )
     .map((status) => status.year);
 
@@ -53,7 +54,7 @@ const resolveSubmittableReportYear = async (state: string): Promise<number> => {
     (status) =>
       status.stateId === state &&
       ["in_progress", "certified"].includes(status.status) &&
-      !status.archived
+      !status.archived,
   );
 
   if (candidates.length === 0) {
@@ -105,6 +106,13 @@ export const test = base.extend<CustomFixtures>({
     await updateReportStatus(year, state, "in_progress", TEST_USERNAME);
   },
 
+  // Arrange: use the latest in-progress report for AL.
+  printableReport: async ({}, use) => {
+    const state = "AL";
+    const year = await resolveReportYear(state);
+    await use({ year, state });
+  },
+
   // Arrange: certify AL 2025 as the state user.
   certifiedReport: async ({}, use) => {
     const state = "AL";
@@ -114,7 +122,7 @@ export const test = base.extend<CustomFixtures>({
       state,
       "certified",
       process.env.CYPRESS_STATE_USER_EMAIL!,
-      STATE_USER_AUTH
+      STATE_USER_AUTH,
     );
     await use({ year, state });
   },
