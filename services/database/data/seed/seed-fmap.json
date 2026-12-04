@@ -1923,5 +1923,280 @@
     "stateId": "WY",
     "fiscalYear": 2027,
     "enhancedFmap": 65.0
+  },
+  {
+    "stateId": "AL",
+    "fiscalYear": 2028,
+    "enhancedFmap": 80.97
+  },
+  {
+    "stateId": "AK",
+    "fiscalYear": 2028,
+    "enhancedFmap": 65.86
+  },
+  {
+    "stateId": "AS",
+    "fiscalYear": 2028,
+    "enhancedFmap": 85.0
+  },
+  {
+    "stateId": "AZ",
+    "fiscalYear": 2028,
+    "enhancedFmap": 74.91
+  },
+  {
+    "stateId": "AR",
+    "fiscalYear": 2028,
+    "enhancedFmap": 79.62
+  },
+  {
+    "stateId": "CA",
+    "fiscalYear": 2028,
+    "enhancedFmap": 65.0
+  },
+  {
+    "stateId": "CO",
+    "fiscalYear": 2028,
+    "enhancedFmap": 65.0
+  },
+  {
+    "stateId": "CT",
+    "fiscalYear": 2028,
+    "enhancedFmap": 65.0
+  },
+  {
+    "stateId": "DE",
+    "fiscalYear": 2028,
+    "enhancedFmap": 74.75
+  },
+  {
+    "stateId": "DC",
+    "fiscalYear": 2028,
+    "enhancedFmap": 79.0
+  },
+  {
+    "stateId": "FL",
+    "fiscalYear": 2028,
+    "enhancedFmap": 67.49
+  },
+  {
+    "stateId": "GA",
+    "fiscalYear": 2028,
+    "enhancedFmap": 77.22
+  },
+  {
+    "stateId": "GU",
+    "fiscalYear": 2028,
+    "enhancedFmap": 85.0
+  },
+  {
+    "stateId": "HI",
+    "fiscalYear": 2028,
+    "enhancedFmap": 69.84
+  },
+  {
+    "stateId": "ID",
+    "fiscalYear": 2028,
+    "enhancedFmap": 78.14
+  },
+  {
+    "stateId": "IL",
+    "fiscalYear": 2028,
+    "enhancedFmap": 66.78
+  },
+  {
+    "stateId": "IN",
+    "fiscalYear": 2028,
+    "enhancedFmap": 76.4
+  },
+  {
+    "stateId": "IA",
+    "fiscalYear": 2028,
+    "enhancedFmap": 75.47
+  },
+  {
+    "stateId": "KS",
+    "fiscalYear": 2028,
+    "enhancedFmap": 74.65
+  },
+  {
+    "stateId": "KY",
+    "fiscalYear": 2028,
+    "enhancedFmap": 80.29
+  },
+  {
+    "stateId": "LA",
+    "fiscalYear": 2028,
+    "enhancedFmap": 78.14
+  },
+  {
+    "stateId": "ME",
+    "fiscalYear": 2028,
+    "enhancedFmap": 72.74
+  },
+  {
+    "stateId": "MD",
+    "fiscalYear": 2028,
+    "enhancedFmap": 65.0
+  },
+  {
+    "stateId": "MA",
+    "fiscalYear": 2028,
+    "enhancedFmap": 65.0
+  },
+  {
+    "stateId": "MI",
+    "fiscalYear": 2028,
+    "enhancedFmap": 76.03
+  },
+  {
+    "stateId": "MN",
+    "fiscalYear": 2028,
+    "enhancedFmap": 67.07
+  },
+  {
+    "stateId": "MS",
+    "fiscalYear": 2028,
+    "enhancedFmap": 84.33
+  },
+  {
+    "stateId": "MO",
+    "fiscalYear": 2028,
+    "enhancedFmap": 74.16
+  },
+  {
+    "stateId": "MT",
+    "fiscalYear": 2028,
+    "enhancedFmap": 72.54
+  },
+  {
+    "stateId": "NE",
+    "fiscalYear": 2028,
+    "enhancedFmap": 68.88
+  },
+  {
+    "stateId": "NV",
+    "fiscalYear": 2028,
+    "enhancedFmap": 71.15
+  },
+  {
+    "stateId": "NH",
+    "fiscalYear": 2028,
+    "enhancedFmap": 65.0
+  },
+  {
+    "stateId": "NJ",
+    "fiscalYear": 2028,
+    "enhancedFmap": 65.0
+  },
+  {
+    "stateId": "NM",
+    "fiscalYear": 2028,
+    "enhancedFmap": 80.02
+  },
+  {
+    "stateId": "NY",
+    "fiscalYear": 2028,
+    "enhancedFmap": 65.0
+  },
+  {
+    "stateId": "NC",
+    "fiscalYear": 2028,
+    "enhancedFmap": 75.33
+  },
+  {
+    "stateId": "ND",
+    "fiscalYear": 2028,
+    "enhancedFmap": 67.99
+  },
+  {
+    "stateId": "OH",
+    "fiscalYear": 2028,
+    "enhancedFmap": 75.75
+  },
+  {
+    "stateId": "OK",
+    "fiscalYear": 2028,
+    "enhancedFmap": 76.78
+  },
+  {
+    "stateId": "OR",
+    "fiscalYear": 2028,
+    "enhancedFmap": 71.41
+  },
+  {
+    "stateId": "PA",
+    "fiscalYear": 2028,
+    "enhancedFmap": 70.05
+  },
+  {
+    "stateId": "PR",
+    "fiscalYear": 2028,
+    "enhancedFmap": 68.5
+  },
+  {
+    "stateId": "RI",
+    "fiscalYear": 2028,
+    "enhancedFmap": 69.96
+  },
+  {
+    "stateId": "SC",
+    "fiscalYear": 2028,
+    "enhancedFmap": 78.62
+  },
+  {
+    "stateId": "SD",
+    "fiscalYear": 2028,
+    "enhancedFmap": 66.95
+  },
+  {
+    "stateId": "TN",
+    "fiscalYear": 2028,
+    "enhancedFmap": 74.57
+  },
+  {
+    "stateId": "TX",
+    "fiscalYear": 2028,
+    "enhancedFmap": 71.2
+  },
+  {
+    "stateId": "UT",
+    "fiscalYear": 2028,
+    "enhancedFmap": 73.75
+  },
+  {
+    "stateId": "VT",
+    "fiscalYear": 2028,
+    "enhancedFmap": 69.76
+  },
+  {
+    "stateId": "VI",
+    "fiscalYear": 2028,
+    "enhancedFmap": 85.0
+  },
+  {
+    "stateId": "VA",
+    "fiscalYear": 2028,
+    "enhancedFmap": 65.12
+  },
+  {
+    "stateId": "WA",
+    "fiscalYear": 2028,
+    "enhancedFmap": 65.0
+  },
+  {
+    "stateId": "WV",
+    "fiscalYear": 2028,
+    "enhancedFmap": 82.27
+  },
+  {
+    "stateId": "WI",
+    "fiscalYear": 2028,
+    "enhancedFmap": 73.02
+  },
+  {
+    "stateId": "WY",
+    "fiscalYear": 2028,
+    "enhancedFmap": 65.0
   }
 ]
