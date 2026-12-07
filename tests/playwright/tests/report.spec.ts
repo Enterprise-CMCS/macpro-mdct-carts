@@ -66,9 +66,17 @@ test.describe("State user report", () => {
     // Act
     await statePage.openReport(comboReport.year);
     const newValue = `Playwright Test Program ${Date.now()}`;
+    // Autosave is debounced, so wait for the PUT itself rather than the UI status
+    // to avoid race condition
+    const saveResponse = statePage.page.waitForResponse(
+      (response) =>
+        response.request().method() === "PUT" &&
+        response.url().includes(`/save_report/${comboReport.year}/`)
+    );
     await statePage.fillField("CHIP program name(s):", newValue);
 
     // Assert
+    expect((await saveResponse).status()).toBe(200);
     await statePage.expectSaved();
     await statePage.page.reload();
     await statePage.waitForReportLoad();
