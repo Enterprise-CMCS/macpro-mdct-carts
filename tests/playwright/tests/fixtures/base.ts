@@ -19,6 +19,8 @@ type CustomFixtures = {
   comboReport: SeededReport;
   section1SeededReport: SeededReport;
   submittableReport: SeededReport;
+  certifiedReport: SeededReport;
+  printableReport: SeededReport;
 };
 
 const TEST_USERNAME = "Playwright E2E";
@@ -102,6 +104,27 @@ export const test = base.extend<CustomFixtures>({
     const year = await resolveSubmittableReportYear(state);
     await use({ year, state });
     await updateReportStatus(year, state, "in_progress", TEST_USERNAME);
+  },
+
+  // Arrange: use the latest in-progress report for AL.
+  printableReport: async ({}, use) => {
+    const state = "AL";
+    const year = await resolveReportYear(state);
+    await use({ year, state });
+  },
+
+  // Arrange: certify AL 2025 as the state user.
+  certifiedReport: async ({}, use) => {
+    const state = "AL";
+    const year = 2025;
+    await updateReportStatus(
+      year,
+      state,
+      "certified",
+      process.env.CYPRESS_STATE_USER_EMAIL!,
+      STATE_USER_AUTH
+    );
+    await use({ year, state });
   },
 });
 
