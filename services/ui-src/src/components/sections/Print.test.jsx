@@ -178,6 +178,9 @@ describe("getPdfFriendlyDocument", () => {
           <input type="date" />
           <button title="Print"></button>
           <button title="Other"></button>
+          <h2 class="ds-c-accordion__heading">
+            <button class="ds-c-accordion__button">Accordion Heading</button>
+          </h2>
         </body>
       </html>
     `;
@@ -201,5 +204,19 @@ describe("getPdfFriendlyDocument", () => {
       })
     );
     expect(window.open).toHaveBeenCalledWith("https://mockFileURL.com");
+  });
+
+  test("removes non-print buttons but keeps accordion buttons", async () => {
+    await getPdfFriendlyDocument();
+    const { encodedHtml } = apiLib.post.mock.calls[0][1].body;
+    // Render the HTML sent to the PDF service so it can be queried by role
+    document.body.innerHTML = atob(encodedHtml);
+
+    expect(screen.getByRole("button", { name: "Print" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Other" })).toBeNull();
+    // Accordion headings must keep their text so the PDF has no empty bookmarks
+    expect(
+      screen.getByRole("heading", { name: "Accordion Heading" })
+    ).toBeVisible();
   });
 });

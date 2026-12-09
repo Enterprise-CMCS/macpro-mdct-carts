@@ -37,11 +37,14 @@ export const getPdfFriendlyDocument = async () => {
       element.style.paddingLeft = "8px";
     }
   });
-  clonedHtml.querySelectorAll("button").forEach((element) => {
-    if (element.title !== "Print") {
-      element.remove();
-    }
-  });
+  // Keep accordion buttons to prevent empty headings and empty PDF bookmarks
+  clonedHtml
+    .querySelectorAll("button:not(.ds-c-accordion__button)")
+    .forEach((element) => {
+      if (element.title !== "Print") {
+        element.remove();
+      }
+    });
 
   if (!clonedHtml.querySelector("base")) {
     const base = document.createElement("base");
