@@ -67,6 +67,11 @@
   {
     "stateId": "AL",
     "fiscalYear": 2027,
-    "enhancedFmap": 80.9
+    "enhancedFmap": 80.79
+  },
+  {
+    "stateId": "AL",
+    "fiscalYear": 2028,
+    "enhancedFmap": 80.97
   }
 ]

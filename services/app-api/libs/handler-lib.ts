@@ -1,12 +1,23 @@
 import * as logger from "./debug-lib";
 import { APIGatewayProxyEvent } from "../types";
-import { isAuthorized } from "./authorization";
+import {
+  authenticateUser,
+  isAuthorized,
+  UserCredentials,
+} from "./authorization";
 import { failure, success, buildResponse } from "./response-lib";
-import { NotFoundError, UnauthorizedError } from "./httpErrors";
+import {
+  BadRequestError,
+  NotFoundError,
+  ServiceUnavailableError,
+  UnauthenticatedError,
+  UnauthorizedError,
+} from "./httpErrors";
 
 type LambdaFunction = (
   event: APIGatewayProxyEvent,
-  context: any
+  context: any,
+  user: UserCredentials
 ) => Promise<any>;
 
 export default function handler(lambda: LambdaFunction) {
@@ -17,31 +28,49 @@ export default function handler(lambda: LambdaFunction) {
       pathParameters: event.pathParameters,
       queryStringParameters: event.queryStringParameters,
     });
+    // API Gateway's ID for this request. It's logged with any error and sent
+    // back on unexpected ones, so a user's report can be matched to the logs.
+    const requestId: string | undefined = event.requestContext?.requestId;
 
-    if (await isAuthorized(event)) {
-      try {
-        // Run the Lambda
-        const body = await lambda(event, context);
-        return success(body);
-      } catch (error: any) {
-        // Print debug messages
-        logger.error("Error: %O", error);
+    try {
+      const user = await authenticateUser(event);
 
-        const body = { error: error.message };
-        switch (error.constructor) {
-          case UnauthorizedError:
-            return buildResponse(403, body);
-          case NotFoundError:
-            return buildResponse(404, body);
-          default:
-            return failure(body);
-        }
-      } finally {
-        logger.flush();
+      if (!isAuthorized(event, user)) {
+        return buildResponse(403, {
+          error: "User is not authorized to access this resource.",
+        });
       }
-    } else {
-      const body = { error: "User is not authorized to access this resource." };
-      return buildResponse(403, body);
+
+      const body = await lambda(event, context, user);
+      return success(body);
+    } catch (error: any) {
+      // authorization.ts already logged these at the right level
+      if (
+        !(error instanceof UnauthenticatedError) &&
+        !(error instanceof ServiceUnavailableError)
+      ) {
+        logger.error("Error (request %s): %O", requestId, error);
+      }
+
+      const body = { error: error.message };
+      switch (error.constructor) {
+        case UnauthenticatedError:
+          return buildResponse(401, body);
+        case UnauthorizedError:
+          return buildResponse(403, body);
+        case ServiceUnavailableError:
+          return buildResponse(503, body);
+        case BadRequestError:
+          return buildResponse(400, body);
+        case NotFoundError:
+          return buildResponse(404, body);
+        default:
+          // Unexpected errors can carry internal details, so since its
+          // logged above; return a generic error.
+          return failure({ error: "Internal server error", requestId });
+      }
+    } finally {
+      logger.flush();
     }
   };
 }

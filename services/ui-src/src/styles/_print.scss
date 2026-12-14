@@ -8,7 +8,8 @@
   .ds-c-alert,
   .form-footer,
   .page-info,
-  .non-print-textarea {
+  .non-print-textarea,
+  [aria-hidden="true"] {
     display: none;
   }
 
@@ -69,7 +70,8 @@
   .print-all-btn,
   .print-directions,
   .screen-only,
-  .sidebar {
+  .sidebar,
+  [aria-hidden="true"] {
     display: none;
   }
 
