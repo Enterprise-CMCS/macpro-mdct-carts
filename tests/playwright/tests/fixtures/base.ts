@@ -2,20 +2,29 @@
 // Playwright requires fixture functions to destructure their first argument.
 // See https://playwright.dev/docs/test-fixtures#accessing-built-in-fixtures
 import { test as base } from "@playwright/test";
-import { STATE_ABBREVIATION, STATE_USER_AUTH } from "../../utils";
 import {
+  ADMIN_USER_AUTH,
+  STATE_ABBREVIATION,
+  STATE_USER_AUTH,
+} from "../../utils";
+import {
+  getLatestReportStatuses,
   getReport,
   getReportStatuses,
   saveReport,
   updateReportStatus,
+  type ReportStatus,
 } from "../../utils/requests";
 import { seedSection1Answers, setProgramType } from "../../seeds/fixtures";
+import { AdminPage } from "../pageObjects/admin.page";
 import { StatePage } from "../pageObjects/state.page";
 
 type SeededReport = { year: number; state: string };
 
 type CustomFixtures = {
   statePage: StatePage;
+  adminPage: AdminPage;
+  adminReports: ReportStatus[];
   comboReport: SeededReport;
   section1SeededReport: SeededReport;
   submittableReport: SeededReport;
@@ -74,6 +83,19 @@ export const test = base.extend<CustomFixtures>({
     await use(new StatePage(page));
     await page.close();
     await context.close();
+  },
+
+  adminPage: async ({ browser }, use) => {
+    const context = await browser.newContext({ storageState: ADMIN_USER_AUTH });
+    const page = await context.newPage();
+    await use(new AdminPage(page));
+    await page.close();
+    await context.close();
+  },
+
+  // The reports the admin homepage should show, read from the API.
+  adminReports: async ({}, use) => {
+    await use(await getLatestReportStatuses(ADMIN_USER_AUTH));
   },
 
   // Arrange: ensure the report is a combo program via the API.
