@@ -13,19 +13,19 @@ test.describe("Logging out", () => {
   test("a state user can log out", async ({ page }) => {
     await stateUserHomePageLoad(page);
 
-    await page.getByRole("button", { name: "My Account" }).click();
+    const accountButton = page.getByRole("button", { name: "My Account" });
+    await accountButton.click();
     await page
       .getByRole("menu")
       .getByRole("button", { name: "Log Out" })
       .click();
 
-    const loginButton = page.getByRole("button", {
-      name: "Log In with Cognito",
-    });
-    await expect(loginButton).toBeVisible();
-
-    // The session should be gone, so a reload still shows the login screen
+    // Like the other MDCT apps, logout clears the user without redirecting
+    // Cognito password logins, so the login screen appears after a reload
+    await expect(accountButton).toHaveCount(0);
     await page.reload();
-    await expect(loginButton).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Log In with Cognito" })
+    ).toBeVisible();
   });
 });
