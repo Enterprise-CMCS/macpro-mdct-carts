@@ -14,7 +14,10 @@ test.describe("Logging out", () => {
     await stateUserHomePageLoad(page);
 
     await page.getByRole("button", { name: "My Account" }).click();
-    await page.getByRole("button", { name: "Log Out", exact: true }).click();
+    await page
+      .getByRole("menu")
+      .getByRole("button", { name: "Log Out" })
+      .click();
 
     const loginButton = page.getByRole("button", {
       name: "Log In with Cognito",
