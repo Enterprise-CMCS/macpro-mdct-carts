@@ -13,7 +13,7 @@ import { AppRoles } from "../../../types";
 // utils
 import { getAllStateStatuses } from "../../../actions/initial";
 import { selectFormStatuses, selectYears } from "../../../store/selectors";
-import mapStatesData from "../../utils/mapStatesData";
+import mapStatesData, { getStateDataRowId } from "../../utils/mapStatesData";
 
 const CMSHomepage = () => {
   const statusList = [
@@ -296,6 +296,7 @@ const CMSHomepage = () => {
                   ariaLabelledBy={"reports-heading"}
                   columns={columns}
                   data={data}
+                  getRowId={getStateDataRowId}
                 />
               </div>
             </div>
