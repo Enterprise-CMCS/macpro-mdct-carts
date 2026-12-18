@@ -1,4 +1,4 @@
-const buildData = (questionOverrides = {}) => ({
+const buildData = (overrides = {}) => ({
   meta: {
     direct: "direct-value",
   },
@@ -28,7 +28,7 @@ const buildData = (questionOverrides = {}) => ({
                         entry: "original",
                       },
                       options: ["first", "second"],
-                      ...questionOverrides,
+                      ...overrides,
                     },
                     {
                       id: "2020-01-a-01-02",
@@ -66,7 +66,7 @@ describe("jsonpath wrapper", () => {
       "Subsection A",
     ]);
     expect(
-      jsonpath.query(data, "$..*[?(@.id==='2020-01-a-01')].label")
+      jsonpath.query(data, "$..*[?(@.id==='2020-01-a-01')].label"),
     ).toEqual(["Part 1"]);
     expect(jsonpath.query(data, questionPath)).toEqual(["original"]);
   });
@@ -94,8 +94,8 @@ describe("jsonpath wrapper", () => {
     expect(
       jsonpath.query(
         data,
-        "$..questions[?(@.id==='2020-01-a-01-01')].options[*]"
-      )
+        "$..questions[?(@.id==='2020-01-a-01-01')].options[*]",
+      ),
     ).toEqual(["first", "second"]);
   });
 
@@ -105,8 +105,26 @@ describe("jsonpath wrapper", () => {
     const data = buildData({ answer: { entry: null } }).formData;
 
     expect(
-      jsonpath.query(data, "$..*[?(@.id=='2020-01-a-01-01')].answer.entry")
+      jsonpath.query(data, "$..*[?(@.id=='2020-01-a-01-01')].answer.entry"),
     ).toEqual([null]);
+  });
+
+  test("does not throw on unguarded id filters when an unrelated field is null", () => {
+    const jsonpath = loadJsonpath();
+    const data = buildData({ extra: null }).formData;
+
+    expect(
+      jsonpath.query(data, "$..*[?(@.id=='2020-01-a-01-01')].answer.entry"),
+    ).toEqual(["original"]);
+  });
+
+  test("does not throw on unguarded id filters when an answer is updated", () => {
+    const jsonpath = loadJsonpath();
+    const data = buildData({ answer: { entry: "updated" } }).formData;
+
+    expect(
+      jsonpath.query(data, "$..*[?(@.id=='2020-01-a-01-01')].answer.entry"),
+    ).toEqual(["updated"]);
   });
 
   test("falls back to the original path when no exact path exists", () => {
@@ -150,17 +168,17 @@ describe("jsonpath wrapper", () => {
     expect(jsonpath.value(data, questionPath)).toBe("changed");
 
     expect(jsonpath.value(data, "$.meta.created", "new-value")).toBe(
-      "new-value"
+      "new-value",
     );
     expect(data.meta.created).toBe("new-value");
 
     expect(jsonpath.value(data, "$.newBranch.leaf", "branch-value")).toBe(
-      "branch-value"
+      "branch-value",
     );
     expect(data.newBranch.leaf).toBe("branch-value");
 
     expect(jsonpath.value(data, "$.list[0].name", "list-value")).toBe(
-      "list-value"
+      "list-value",
     );
     expect(data.list[0].name).toBe("list-value");
 
