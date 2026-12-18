@@ -1,4 +1,4 @@
-const buildData = () => ({
+const buildData = (questionOverrides = {}) => ({
   meta: {
     direct: "direct-value",
   },
@@ -28,6 +28,7 @@ const buildData = () => ({
                         entry: "original",
                       },
                       options: ["first", "second"],
+                      ...questionOverrides,
                     },
                     {
                       id: "2020-01-a-01-02",
@@ -101,12 +102,11 @@ describe("jsonpath wrapper", () => {
   test("does not throw on unguarded id filters when the data contains nulls", () => {
     const jsonpath = loadJsonpath();
     // Redux formData is an array root, which the exact path lookup can't use
-    const data = buildData().formData;
-    data[1].contents.section.subsections[0].parts[0].questions[0].extra = null;
+    const data = buildData({ answer: { entry: null } }).formData;
 
     expect(
       jsonpath.query(data, "$..*[?(@.id=='2020-01-a-01-01')].answer.entry")
-    ).toEqual(["original"]);
+    ).toEqual([null]);
   });
 
   test("falls back to the original path when no exact path exists", () => {
