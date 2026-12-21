@@ -91,6 +91,25 @@ describe("<SortableTable />", () => {
     expect(innerSpan).toHaveTextContent("Actions");
   });
 
+  test("keeps each row's DOM tied to its record when data is re-ordered", () => {
+    const { rerender } = render(
+      <SortableTable columns={columns} data={data} getRowId={(row) => row.id} />
+    );
+    const firstRow = screen.getByRole("cell", { name: "a" }).closest("tr");
+
+    rerender(
+      <SortableTable
+        columns={columns}
+        data={data.toReversed()}
+        getRowId={(row) => row.id}
+      />
+    );
+
+    expect(firstRow).toBeInTheDocument();
+    expect(firstRow).toHaveTextContent("a");
+    expect(screen.getAllByRole("row")[2]).toBe(firstRow);
+  });
+
   describe("generateColumns()", () => {
     const sortableHeadRow = {
       id: { header: "ID", admin: true, filter: false },

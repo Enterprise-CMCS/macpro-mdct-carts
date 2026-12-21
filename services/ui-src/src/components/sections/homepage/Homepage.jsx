@@ -9,7 +9,7 @@ import { Main } from "../../layout/Main";
 // types
 import { REPORT_STATUS, AppRoles } from "../../../types";
 // utils
-import mapStatesData from "../../utils/mapStatesData";
+import mapStatesData, { getStateDataRowId } from "../../utils/mapStatesData";
 
 const Homepage = ({ reportStatus }) => {
   const getFiscalYearTemplateLink = (year) => {
@@ -112,6 +112,7 @@ const Homepage = ({ reportStatus }) => {
               ariaLabelledBy={"reports-heading"}
               columns={columns}
               data={data}
+              getRowId={getStateDataRowId}
             />
           </div>
         </div>

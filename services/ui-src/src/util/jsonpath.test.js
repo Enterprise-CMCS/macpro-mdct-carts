@@ -1,4 +1,4 @@
-const buildData = () => ({
+const buildData = (overrides = {}) => ({
   meta: {
     direct: "direct-value",
   },
@@ -28,6 +28,7 @@ const buildData = () => ({
                         entry: "original",
                       },
                       options: ["first", "second"],
+                      ...overrides,
                     },
                     {
                       id: "2020-01-a-01-02",
@@ -96,6 +97,34 @@ describe("jsonpath wrapper", () => {
         "$..questions[?(@.id==='2020-01-a-01-01')].options[*]"
       )
     ).toEqual(["first", "second"]);
+  });
+
+  test("does not throw on unguarded id filters when the data contains nulls", () => {
+    const jsonpath = loadJsonpath();
+    // Redux formData is an array root, which the exact path lookup can't use
+    const data = buildData({ answer: { entry: null } }).formData;
+
+    expect(
+      jsonpath.query(data, "$..*[?(@.id=='2020-01-a-01-01')].answer.entry")
+    ).toEqual([null]);
+  });
+
+  test("does not throw on unguarded id filters when an unrelated field is null", () => {
+    const jsonpath = loadJsonpath();
+    const data = buildData({ extra: null }).formData;
+
+    expect(
+      jsonpath.query(data, "$..*[?(@.id=='2020-01-a-01-01')].answer.entry")
+    ).toEqual(["original"]);
+  });
+
+  test("does not throw on unguarded id filters when an answer is updated", () => {
+    const jsonpath = loadJsonpath();
+    const data = buildData({ answer: { entry: "updated" } }).formData;
+
+    expect(
+      jsonpath.query(data, "$..*[?(@.id=='2020-01-a-01-01')].answer.entry")
+    ).toEqual(["updated"]);
   });
 
   test("falls back to the original path when no exact path exists", () => {
