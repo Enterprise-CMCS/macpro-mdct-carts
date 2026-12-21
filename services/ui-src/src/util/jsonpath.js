@@ -51,6 +51,14 @@ const setValueAtPath = (obj, path, value) => {
   return value;
 };
 
+/*
+ * Some stored targets use `[?(@.id=='...')]` without a null guard, which throws
+ * when the data being searched contains a null. Add the guard to the generic
+ * fallback path so those targets don't throw an error.
+ */
+const guardIdFilters = (path) =>
+  path.replaceAll(/\[\?\(@\.id(===?)/g, "[?(@ && @.id$1");
+
 const fullPathFromIDPath = (originalPath) => {
   const idMatch = /\[\?\(@\.id===?['"]([^'"]+)['"]\)\](.*)$/.exec(originalPath);
 
@@ -135,7 +143,7 @@ const getExactPath = (data, path) => {
        * If there is NOT a matching path, cache the inexact path so we don't
        * bother doing the path lookup again in the future.
        */
-      exact = path;
+      exact = guardIdFilters(path);
     }
 
     exactPathMap[path] = exact;

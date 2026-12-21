@@ -259,6 +259,7 @@ export interface ReportStatus {
   year: number;
   stateId: string;
   status: string;
+  lastChanged?: string;
   programType?: string;
   archived?: boolean;
 }
@@ -283,6 +284,32 @@ export async function getReportStatuses(
     storageStatePath
   );
   return response?.Items ?? [];
+}
+
+/**
+ * Returns the record the admin homepage shows for each state and year: the most
+ * recently changed one. Mirrors getAllStateStatuses in
+ * services/ui-src/src/actions/initial.js.
+ */
+export async function getLatestReportStatuses(
+  storageStatePath?: string
+): Promise<ReportStatus[]> {
+  const statuses = await getReportStatuses(storageStatePath);
+  const changedTime = (status: ReportStatus) =>
+    new Date(status.lastChanged ?? "").getTime();
+  const sorted = statuses.toSorted((a, b) => {
+    const timeA = changedTime(a);
+    const timeB = changedTime(b);
+    if (timeA > timeB) return 1;
+    if (timeA < timeB) return -1;
+    return 0;
+  });
+
+  const latest = new Map<string, ReportStatus>();
+  for (const status of sorted) {
+    latest.set(`${status.stateId}-${status.year}`, status);
+  }
+  return [...latest.values()];
 }
 
 /**

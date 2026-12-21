@@ -14,7 +14,14 @@ test.describe("Printing a report as an admin user", () => {
     let pdfBytes: Uint8Array;
 
     await test.step(`open the ${state} ${year} print view from the dashboard`, async () => {
+      const printPath = `/print?year=${year}&state=${state}`;
+
       await page.goto("/");
+      const printLink = page.getByRole("link", {
+        name: `Print ${state} ${year} report`,
+      });
+      await expect(printLink).toBeVisible();
+      await expect(printLink).toHaveAttribute("href", printPath);
 
       // The dashboard print link opens the print view in a new tab. Listen for the
       // section data before clicking so the response is not missed.
@@ -23,14 +30,11 @@ test.describe("Printing a report as an admin user", () => {
         .waitForEvent("response", (response) =>
           response.url().includes(`/section/${year}/${state}`)
         );
-      const printLink = page.getByRole("link", {
-        name: `Print ${state} ${year} report`,
-      });
       [printPage] = await Promise.all([
         page.context().waitForEvent("page"),
         printLink.click(),
       ]);
-      await expect(printPage).toHaveURL(`/print?year=${year}&state=${state}`);
+      await expect(printPage).toHaveURL(printPath);
       await sectionData;
     });
 

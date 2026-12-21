@@ -38,6 +38,10 @@ const mapStateData = (entity, showUsername = false, timeZone) => {
 const mapStatesData = (states = [], showUsername = false, timeZone) =>
   states.map((state) => mapStateData(state, showUsername, timeZone));
 
+// Unique per report (state + year), so table rows keep their identity when re-sorted.
+export const getStateDataRowId = ({ entity }) =>
+  `${entity.stateCode}${entity.year}`;
+
 mapStatesData.propTypes = {
   states: PropTypes.array.isRequired,
   showUsername: PropTypes.boolean,

@@ -28,6 +28,7 @@ const SortableTable = ({
   ariaLabelledBy,
   columns,
   data,
+  getRowId,
   initialSorting = [],
 }) => {
   const headerRefs = useRef({});
@@ -39,6 +40,9 @@ const SortableTable = ({
     data,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
+    // Stable row ids keep each row's DOM (and its links) tied to the same record
+    // when data is re-ordered; the default index id would relabel rows in place.
+    getRowId,
     getSortedRowModel: getSortedRowModel(),
     onColumnFiltersChange: setColumnFilters,
     onSortingChange: setSorting,
@@ -194,6 +198,7 @@ SortableTable.propTypes = {
   "aria-labelledby": PropTypes.string,
   columns: PropTypes.array.isRequired,
   data: PropTypes.array.isRequired,
+  getRowId: PropTypes.func,
   initialSorting: PropTypes.array,
 };
 
