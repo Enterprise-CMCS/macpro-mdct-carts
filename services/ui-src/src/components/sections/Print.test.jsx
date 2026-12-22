@@ -109,7 +109,7 @@ describe("<Print />", () => {
     await user.click(top);
     for (const button of [top, bottom]) {
       expect(button).toBeDisabled();
-      expect(button.parentElement).toHaveClass("no-print");
+      expect(button).toHaveClass("no-print");
       expect(button).toHaveAccessibleName("Generating PDF...");
       expect(button).toHaveAttribute("aria-busy", "true");
       expect(within(button).getByText("Generating PDF...")).toBeVisible();
@@ -128,7 +128,47 @@ describe("<Print />", () => {
     }
   });
 
-  test("shows an error beside the clicked button and allows retrying from either button", async () => {
+  test.each(["top", "bottom"])(
+    "shows one error above the controls and clears it when retrying from the %s button",
+    async (position) => {
+      const user = userEvent.setup();
+      const { promise, resolve } = Promise.withResolvers();
+      apiLib.post
+        .mockRejectedValueOnce(new Error("Print failed"))
+        .mockReturnValueOnce(promise);
+      render(setup("/print?year=2020&state=AL"));
+
+      const [top, bottom] = screen.getAllByRole("button", { name: "Print" });
+      const [initialButton, retryButton] =
+        position === "top" ? [bottom, top] : [top, bottom];
+      await user.click(initialButton);
+      const alert = await screen.findByRole("alert");
+      expect(alert).toHaveTextContent("We couldn’t generate the PDF.");
+      expect(alert).toHaveTextContent(
+        "Please try again. If the problem continues, email the MDCT Help Desk at"
+      );
+      expect(
+        within(alert).getByRole("link", { name: "mdct_help@cms.hhs.gov" })
+      ).toHaveAttribute("href", "mailto:mdct_help@cms.hhs.gov");
+      expect(alert).toHaveClass("no-print");
+      expect(alert).toHaveFocus();
+      expect(alert).toAppearBefore(top);
+      expect(window.open).not.toHaveBeenCalled();
+      expect(top).toBeEnabled();
+      expect(bottom).toBeEnabled();
+
+      await user.click(retryButton);
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(top).toBeDisabled();
+      expect(bottom).toBeDisabled();
+
+      resolve({ data: btoa("PDF") });
+      await waitFor(() => expect(window.open).toHaveBeenCalledTimes(1));
+      expect(screen.queryByRole("alert")).toBeNull();
+    }
+  );
+
+  test("can tab from the error through the help link to retry printing", async () => {
     const user = userEvent.setup();
     apiLib.post.mockRejectedValueOnce(new Error("Print failed"));
     render(setup("/print?year=2020&state=AL"));
@@ -136,16 +176,11 @@ describe("<Print />", () => {
     const [top, bottom] = screen.getAllByRole("button", { name: "Print" });
     await user.click(bottom);
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent(
-      "We couldn’t generate the PDF. Please try again."
-    );
-    expect(bottom.parentElement).toContainElement(alert);
-    expect(alert.parentElement).toHaveClass("no-print");
-    expect(window.open).not.toHaveBeenCalled();
-    expect(top).toBeEnabled();
-    expect(bottom).toBeEnabled();
-
-    await user.click(top);
+    await user.tab();
+    expect(within(alert).getByRole("link")).toHaveFocus();
+    await user.tab();
+    expect(top).toHaveFocus();
+    await user.keyboard("{Enter}");
     await waitFor(() => expect(window.open).toHaveBeenCalledTimes(1));
     expect(screen.queryByRole("alert")).toBeNull();
   });
