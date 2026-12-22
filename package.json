@@ -73,6 +73,7 @@
   },
   "resolutions": {
     "@cypress/request/uuid": "^11.1.1",
+    "@jest/environment-jsdom-abstract/@types/jsdom": "^30.0.0",
     "@jest/reporters/glob": "^14.0.6",
     "@jest/transform/babel-plugin-istanbul": "^8.0.0",
     "aws-cdk-lib/minimatch": "^11.0.8",
@@ -82,6 +83,7 @@
     "concurrently/shell-quote": "^1.12.0",
     "jest-config/glob": "^14.0.6",
     "jest-runtime/glob": "^14.0.6",
+    "jsdom/parse5": "^8.0.0",
     "node-gyp/tar": "^8.1.2",
     "test-exclude/glob": "^14.0.6",
     "test-exclude/minimatch": "^11.0.8"
