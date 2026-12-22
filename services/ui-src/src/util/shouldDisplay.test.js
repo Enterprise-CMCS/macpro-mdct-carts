@@ -494,6 +494,39 @@ describe("shouldDisplay()", () => {
       },
     });
 
+    test.each([
+      [-9.36, true],
+      [-3, false],
+    ])(
+      "handles legacy enrollment tables with %s%% change",
+      (change, expected) => {
+        const formData = [
+          { questions: [{ answer: { entry: [null, "mco"] } }] },
+          {
+            questions: [
+              {
+                fieldset_id: "noninteractive-table-2-1",
+                fieldset_info: { rows: [["CHIP", 100, 100 + change, change]] },
+              },
+            ],
+          },
+        ];
+        const context = makeContext(
+          [
+            { operator: ">", row: "*", row_key: "3", threshold: "3" },
+            { operator: "<", row: "*", row_key: "3", threshold: "-3" },
+          ],
+          "or"
+        );
+        context.conditional_display.hide_if_table_value.target =
+          "$..*[?(@.fieldset_id=='noninteractive-table-2-1')].fieldset_info.rows";
+
+        expect(
+          shouldDisplay(null, formData, null, null, "TX", null, context)
+        ).toBe(expected);
+      }
+    );
+
     describe.each([
       {
         description: "all conditions satisfied with 'and'",
