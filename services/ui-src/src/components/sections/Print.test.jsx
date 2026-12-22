@@ -1,5 +1,6 @@
 import React from "react";
-import { screen, render } from "@testing-library/react";
+import { screen, render, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "../../util/testing/mockRouter";
 import { thunk } from "redux-thunk";
 import { Provider } from "react-redux";
@@ -88,9 +89,65 @@ const setup = (path) => (
   </Provider>
 );
 
+beforeEach(() => {
+  window.open = jest.fn();
+  window.URL.createObjectURL = jest.fn(() => "https://mockFileURL.com");
+});
+
 describe("<Print />", () => {
   afterEach(() => {
     jest.clearAllMocks();
+  });
+
+  test("disables both Print buttons until the PDF opens", async () => {
+    const user = userEvent.setup();
+    const { promise, resolve } = Promise.withResolvers();
+    apiLib.post.mockReturnValueOnce(promise);
+    render(setup("/print?year=2020&state=AL"));
+
+    const [top, bottom] = screen.getAllByRole("button", { name: "Print" });
+    await user.click(top);
+    for (const button of [top, bottom]) {
+      expect(button).toBeDisabled();
+      expect(button.parentElement).toHaveClass("no-print");
+      expect(button).toHaveAccessibleName("Generating PDF...");
+      expect(button).toHaveAttribute("aria-busy", "true");
+      expect(within(button).getByText("Generating PDF...")).toBeVisible();
+      expect(within(button).getByRole("presentation")).toBeVisible();
+    }
+    await user.click(bottom);
+    expect(apiLib.post).toHaveBeenCalledTimes(1);
+    expect(window.open).not.toHaveBeenCalled();
+
+    resolve({ data: btoa("PDF") });
+    await waitFor(() => expect(window.open).toHaveBeenCalledTimes(1));
+    for (const button of [top, bottom]) {
+      expect(button).toBeEnabled();
+      expect(within(button).queryByRole("presentation")).toBeNull();
+      expect(button).toHaveAccessibleName("Print");
+    }
+  });
+
+  test("shows an error beside the clicked button and allows retrying from either button", async () => {
+    const user = userEvent.setup();
+    apiLib.post.mockRejectedValueOnce(new Error("Print failed"));
+    render(setup("/print?year=2020&state=AL"));
+
+    const [top, bottom] = screen.getAllByRole("button", { name: "Print" });
+    await user.click(bottom);
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(
+      "We couldn’t generate the PDF. Please try again."
+    );
+    expect(bottom.parentElement).toContainElement(alert);
+    expect(alert.parentElement).toHaveClass("no-print");
+    expect(window.open).not.toHaveBeenCalled();
+    expect(top).toBeEnabled();
+    expect(bottom).toBeEnabled();
+
+    await user.click(top);
+    await waitFor(() => expect(window.open).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   test("should render for full form", () => {
@@ -184,8 +241,6 @@ describe("getPdfFriendlyDocument", () => {
         </body>
       </html>
     `;
-    window.open = jest.fn();
-    window.URL.createObjectURL = jest.fn(() => "https://mockFileURL.com");
   });
 
   afterEach(() => {

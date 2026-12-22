@@ -1,8 +1,8 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { shallowEqual, useDispatch, useSelector } from "react-redux";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPrint } from "@fortawesome/free-solid-svg-icons";
-import { Button } from "@cmsgov/design-system";
+import { Button, Spinner } from "@cmsgov/design-system";
 import { useLocation } from "react-router";
 // components
 import Title from "../layout/Title";
@@ -184,24 +184,62 @@ export const Print = () => {
       {/* React 19 hoists these into <head>; carried into the generated PDF. */}
       <meta name="author" content="CMS" />
       <meta name="subject" content="Annual CARTS Report" />
-      <div className="print-directions">
-        <p>Click below to print full CARTS report shown here</p>
-        <Button
-          className="ds-c-button--solid ds-c-button--large print-all-btn"
-          onClick={getPdfFriendlyDocument}
-          title="Print"
-        >
-          <FontAwesomeIcon icon={faPrint} /> Print
-        </Button>
-      </div>
-      <Main className="main">{sections}</Main>
+      <PrintControls>
+        <Main className="main">{sections}</Main>
+      </PrintControls>
+    </div>
+  );
+};
+
+// Keep the report itself from re-rendering as the print status changes.
+const PrintControls = ({ children }) => {
+  const [isPrinting, setIsPrinting] = useState(false);
+  const [errorPosition, setErrorPosition] = useState(null);
+
+  const handlePrint = async (position) => {
+    setErrorPosition(null);
+    setIsPrinting(true);
+    try {
+      await getPdfFriendlyDocument();
+    } catch {
+      setErrorPosition(position);
+    } finally {
+      setIsPrinting(false);
+    }
+  };
+
+  const renderPrintButton = (position) => (
+    <div className="no-print">
       <Button
         className="ds-c-button--solid ds-c-button--large print-all-btn"
-        onClick={getPdfFriendlyDocument}
+        onClick={() => handlePrint(position)}
+        disabled={isPrinting}
+        aria-busy={isPrinting}
         title="Print"
       >
-        <FontAwesomeIcon icon={faPrint} /> Print
+        {isPrinting ? (
+          <Spinner role="presentation" aria-valuetext="" />
+        ) : (
+          <FontAwesomeIcon icon={faPrint} />
+        )}{" "}
+        {isPrinting ? "Generating PDF..." : "Print"}
       </Button>
+      {errorPosition === position && (
+        <p role="alert" className="ds-c-inline-error">
+          We couldn’t generate the PDF. Please try again.
+        </p>
+      )}
     </div>
+  );
+
+  return (
+    <>
+      <div className="print-directions">
+        <p>Click below to print full CARTS report shown here</p>
+        {renderPrintButton("top")}
+      </div>
+      {children}
+      {renderPrintButton("bottom")}
+    </>
   );
 };
