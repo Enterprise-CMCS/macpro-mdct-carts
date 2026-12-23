@@ -1,5 +1,6 @@
 import React from "react";
-import { screen, render } from "@testing-library/react";
+import { screen, render, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "../../util/testing/mockRouter";
 import { thunk } from "redux-thunk";
 import { Provider } from "react-redux";
@@ -88,9 +89,100 @@ const setup = (path) => (
   </Provider>
 );
 
+beforeEach(() => {
+  window.open = jest.fn();
+  window.URL.createObjectURL = jest.fn(() => "https://mockFileURL.com");
+});
+
 describe("<Print />", () => {
   afterEach(() => {
     jest.clearAllMocks();
+  });
+
+  test("disables both Print buttons until the PDF opens", async () => {
+    const user = userEvent.setup();
+    const { promise, resolve } = Promise.withResolvers();
+    apiLib.post.mockReturnValueOnce(promise);
+    render(setup("/print?year=2020&state=AL"));
+
+    const [top, bottom] = screen.getAllByRole("button", { name: "Print" });
+    await user.click(top);
+    for (const button of [top, bottom]) {
+      expect(button).toBeDisabled();
+      expect(button).toHaveClass("no-print");
+      expect(button).toHaveAccessibleName("Generating PDF...");
+      expect(button).toHaveAttribute("aria-busy", "true");
+      expect(within(button).getByText("Generating PDF...")).toBeVisible();
+      expect(within(button).getByRole("presentation")).toBeVisible();
+    }
+    await user.click(bottom);
+    expect(apiLib.post).toHaveBeenCalledTimes(1);
+    expect(window.open).not.toHaveBeenCalled();
+
+    resolve({ data: btoa("PDF") });
+    await waitFor(() => expect(window.open).toHaveBeenCalledTimes(1));
+    for (const button of [top, bottom]) {
+      expect(button).toBeEnabled();
+      expect(within(button).queryByRole("presentation")).toBeNull();
+      expect(button).toHaveAccessibleName("Print");
+    }
+  });
+
+  test.each(["top", "bottom"])(
+    "shows one error above the controls and clears it when retrying from the %s button",
+    async (position) => {
+      const user = userEvent.setup();
+      const { promise, resolve } = Promise.withResolvers();
+      apiLib.post
+        .mockRejectedValueOnce(new Error("Print failed"))
+        .mockReturnValueOnce(promise);
+      render(setup("/print?year=2020&state=AL"));
+
+      const [top, bottom] = screen.getAllByRole("button", { name: "Print" });
+      const [initialButton, retryButton] =
+        position === "top" ? [bottom, top] : [top, bottom];
+      await user.click(initialButton);
+      const alert = await screen.findByRole("alert");
+      expect(alert).toHaveTextContent("We couldn’t generate the PDF.");
+      expect(alert).toHaveTextContent(
+        "Please try again. If the problem continues, email the MDCT Help Desk at"
+      );
+      expect(
+        within(alert).getByRole("link", { name: "mdct_help@cms.hhs.gov" })
+      ).toHaveAttribute("href", "mailto:mdct_help@cms.hhs.gov");
+      expect(alert).toHaveClass("no-print");
+      expect(alert).toHaveFocus();
+      expect(alert).toAppearBefore(top);
+      expect(window.open).not.toHaveBeenCalled();
+      expect(top).toBeEnabled();
+      expect(bottom).toBeEnabled();
+
+      await user.click(retryButton);
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(top).toBeDisabled();
+      expect(bottom).toBeDisabled();
+
+      resolve({ data: btoa("PDF") });
+      await waitFor(() => expect(window.open).toHaveBeenCalledTimes(1));
+      expect(screen.queryByRole("alert")).toBeNull();
+    }
+  );
+
+  test("can tab from the error through the help link to retry printing", async () => {
+    const user = userEvent.setup();
+    apiLib.post.mockRejectedValueOnce(new Error("Print failed"));
+    render(setup("/print?year=2020&state=AL"));
+
+    const [top, bottom] = screen.getAllByRole("button", { name: "Print" });
+    await user.click(bottom);
+    const alert = await screen.findByRole("alert");
+    await user.tab();
+    expect(within(alert).getByRole("link")).toHaveFocus();
+    await user.tab();
+    expect(top).toHaveFocus();
+    await user.keyboard("{Enter}");
+    await waitFor(() => expect(window.open).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   test("should render for full form", () => {
@@ -184,8 +276,6 @@ describe("getPdfFriendlyDocument", () => {
         </body>
       </html>
     `;
-    window.open = jest.fn();
-    window.URL.createObjectURL = jest.fn(() => "https://mockFileURL.com");
   });
 
   afterEach(() => {

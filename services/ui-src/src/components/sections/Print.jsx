@@ -1,10 +1,8 @@
 import React, { useEffect } from "react";
 import { shallowEqual, useDispatch, useSelector } from "react-redux";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPrint } from "@fortawesome/free-solid-svg-icons";
-import { Button } from "@cmsgov/design-system";
 import { useLocation } from "react-router";
 // components
+import { PrintControls } from "./PrintControls";
 import Title from "../layout/Title";
 import Section from "../layout/Section";
 import { Main } from "../layout/Main";
@@ -178,30 +176,14 @@ export const Print = () => {
     }
   }
 
-  // Return sections with wrapper div and print dialogue box
   return (
-    <div className="print-all">
+    <>
       {/* React 19 hoists these into <head>; carried into the generated PDF. */}
       <meta name="author" content="CMS" />
       <meta name="subject" content="Annual CARTS Report" />
-      <div className="print-directions">
-        <p>Click below to print full CARTS report shown here</p>
-        <Button
-          className="ds-c-button--solid ds-c-button--large print-all-btn"
-          onClick={getPdfFriendlyDocument}
-          title="Print"
-        >
-          <FontAwesomeIcon icon={faPrint} /> Print
-        </Button>
-      </div>
-      <Main className="main">{sections}</Main>
-      <Button
-        className="ds-c-button--solid ds-c-button--large print-all-btn"
-        onClick={getPdfFriendlyDocument}
-        title="Print"
-      >
-        <FontAwesomeIcon icon={faPrint} /> Print
-      </Button>
-    </div>
+      <PrintControls onPrint={getPdfFriendlyDocument}>
+        <Main className="main">{sections}</Main>
+      </PrintControls>
+    </>
   );
 };
