@@ -127,6 +127,22 @@ describe("jsonpath wrapper", () => {
     ).toEqual(["updated"]);
   });
 
+  test("keeps the fieldset filter guarded when the table loads later", () => {
+    const jsonpath = loadJsonpath();
+    const data = [{ valid: null, questions: [] }];
+    const path =
+      "$..*[?(@.fieldset_id==='synthesized-table-2-2')].fieldset_info.rows";
+
+    expect(jsonpath.query(data, path)).toEqual([]);
+
+    const rows = [[{ compareACS: { ffy1: "2018", ffy2: "2019" } }]];
+    data[0].questions.push({
+      fieldset_id: "synthesized-table-2-2",
+      fieldset_info: { rows },
+    });
+    expect(jsonpath.query(data, path)).toEqual([rows]);
+  });
+
   test("falls back to the original path when no exact path exists", () => {
     const jsonpath = loadJsonpath();
     const data = buildData();

@@ -51,13 +51,9 @@ const setValueAtPath = (obj, path, value) => {
   return value;
 };
 
-/*
- * Some stored targets use `[?(@.id=='...')]` without a null guard, which throws
- * when the data being searched contains a null. Add the guard to the generic
- * fallback path so those targets don't throw an error.
- */
+// Legacy question and table filters can encounter nulls anywhere in the report.
 const guardIdFilters = (path) =>
-  path.replaceAll(/\[\?\(@\.id(===?)/g, "[?(@ && @.id$1");
+  path.replaceAll(/\[\?\(@\.(id|fieldset_id)(===?)/g, "[?(@ && @.$1$2");
 
 const fullPathFromIDPath = (originalPath) => {
   const idMatch = /\[\?\(@\.id===?['"]([^'"]+)['"]\)\](.*)$/.exec(originalPath);
@@ -101,7 +97,7 @@ const fullPathFromIDPath = (originalPath) => {
     return pathParts.join("");
   }
 
-  return originalPath;
+  return guardIdFilters(originalPath);
 };
 
 // Map of generic paths to their exact counterparts
